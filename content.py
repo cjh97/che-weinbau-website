@@ -110,12 +110,12 @@ UI = {
 # Shown on the home page until `end` (YYYY-MM-DD). Hidden automatically afterwards.
 EVENTS = [
     {
-        "start": "2026-11-17", "end": "2026-11-20",
-        "title": {"de": "SIMEI 2026 · Mailand", "en": "SIMEI 2026 · Milan"},
-        "short": {"de": "17.–20. November · Besuchen Sie uns", "en": "17–20 November · Visit us"},
-        "text": {"de": "Besuchen Sie uns vom 17. bis 20. November auf der SIMEI in Mailand und erleben Sie den Steillagen-Vollernter MSH.",
-                 "en": "Visit us at SIMEI in Milan, 17–20 November, and see the Steep Slope Harvester MSH up close."},
-        "url": "https://www.simei.it/en",
+        "start": "2027-01-26", "end": "2027-01-29",
+        "title": {"de": "Agrartage 2027 · Mainz", "en": "Agrartage 2027 · Mainz"},
+        "short": {"de": "26.–29. Januar · Messe Mainz · Besuchen Sie uns", "en": "26–29 January · Mainz exhibition centre · Visit us"},
+        "text": {"de": "Besuchen Sie uns vom 26. bis 29. Januar 2027 auf den Agrartagen in Mainz.",
+                 "en": "Visit us at the Agrartage in Mainz, 26–29 January 2027."},
+        "url": "https://www.dlr.rlp.de/Agrartage",
     },
 ]
 
