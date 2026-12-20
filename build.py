@@ -498,6 +498,8 @@ def home(ctx):
         if dt.date.fromisoformat(ev["end"]) >= TODAY:
             events += f"""<a class="event" data-event-end="{ev['end']}" href="{ev['url']}" rel="noopener">
   <strong>{e(t(ev['title'], lang))}</strong><span class="event-text">{e(t(ev.get('short', ev['text']), lang))}</span></a>"""
+    if events:
+        events = f'<div class="events">{events}</div>'
     feat_imgs = ["grapes-1.jpg", "msh-g02.jpg", "msh-g06.jpg", "msh-row.jpg"]
     feats = cards(ctx, [(feat_imgs[i], t(f["title"], lang), t(f["text"], lang), None) for i, f in enumerate(h["features"])])
     models = "".join(

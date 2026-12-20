@@ -117,6 +117,14 @@ EVENTS = [
                  "en": "Visit us at the Agrartage in Mainz, 26–29 January 2027."},
         "url": "https://www.dlr.rlp.de/Agrartage",
     },
+    {
+        "start": "2027-01-26", "end": "2027-01-28",
+        "title": {"de": "Unified Symposium 2027 · Sacramento", "en": "Unified Symposium 2027 · Sacramento"},
+        "short": {"de": "26.–28. Januar · Sacramento, Kalifornien · Besuchen Sie uns", "en": "26–28 January · Sacramento, California · Visit us"},
+        "text": {"de": "Besuchen Sie uns vom 26. bis 28. Januar 2027 auf dem Unified Wine & Grape Symposium in Sacramento.",
+                 "en": "Visit us at the Unified Wine & Grape Symposium in Sacramento, 26–28 January 2027."},
+        "url": "https://www.unifiedsymposium.org/",
+    },
 ]
 
 # ---------------------------------------------------------------- home

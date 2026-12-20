@@ -85,6 +85,8 @@ p { margin: 0 0 1.1em; }
 .hero h1 { color: #fff; max-width: 16em; margin: 0; font-size: clamp(2.4rem, 5.2vw, 4.6rem); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.6em; }
 .event { display: inline-flex; gap: 12px; align-items: baseline; margin-bottom: 28px; padding: 8px 18px; border-radius: 999px; background: rgba(255,255,255,.14); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #fff; text-decoration: none; font-size: .85rem; max-width: 100%; transition: background .2s; }
+.events { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+.events .event { margin-bottom: 0; }
 .event:hover { background: rgba(255,255,255,.24); }
 .event strong { font-weight: 500; white-space: nowrap; }
 .event-text { opacity: .85; white-space: nowrap; }
@@ -315,7 +317,8 @@ a.card:hover .card-media img { transform: scale(1.04); }
   .hero-content { padding-top: calc(76px + 28px); }
   .hero-actions { gap: 10px; }
   .hero-actions .btn { flex: 1 1 0; padding: 0 1em; min-height: 46px; font-size: .88rem; }
-  .event { margin-bottom: 20px; }
+  .event, .events { margin-bottom: 20px; }
+  .events .event { margin-bottom: 0; }
   .cards { grid-template-columns: 1fr 1fr; gap: 24px 16px; }
   .card-media { margin-bottom: 12px; }
   .card h3 { font-size: .95rem; }
