@@ -278,6 +278,7 @@ LOCATIONS = [
     {'map': 'eu', 'lon': 6.1, 'lat': 46.2, 'country': 'CH', 'label': {'de': 'Genf', 'en': 'Geneva'}, 'side': 'left'},
     {'map': 'eu', 'lon': 7.5, 'lat': 46.25, 'country': 'CH', 'label': {'de': 'Wallis', 'en': 'Valais'}},
     {'map': 'eu', 'lon': 15.5, 'lat': 46.75, 'country': 'AT', 'label': {'de': 'Steiermark', 'en': 'Styria'}},
+    {'map': 'eu', 'lon': 15.6, 'lat': 48.42, 'country': 'AT', 'label': {'de': 'Kremstal', 'en': 'Kremstal'}},
     {'map': 'eu', 'lon': 13.5, 'lat': 45.95, 'country': 'IT', 'label': {'de': 'Collio', 'en': 'Collio'}},
     {'map': 'eu', 'lon': 15.3, 'lat': 45.85, 'country': 'SI', 'label': {'de': 'Dolenjska (Posavje)', 'en': 'Dolenjska (Posavje)'}, 'side': 'left'},
     {'map': 'eu', 'lon': 15.9, 'lat': 46.45, 'country': 'SI', 'label': {'de': 'Štajerska Slovenija (Podravje)', 'en': 'Štajerska Slovenija (Podravje)'}},
