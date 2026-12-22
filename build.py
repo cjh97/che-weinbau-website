@@ -29,7 +29,11 @@ e = html.escape
 
 def t(v, lang):
     """Pick the language variant of a value (plain strings pass through)."""
-    return v[lang] if isinstance(v, dict) else v
+    if isinstance(v, dict):
+        return v[lang]
+    if lang == "fr" and isinstance(v, str):   # shared values like "1.030 l": French groups thousands with a space
+        return re.sub(r"(?<=\d)\.(?=\d{3}\b)", "\u00a0", v)
+    return v
 
 
 # ------------------------------------------------------------------ linking
@@ -475,6 +479,12 @@ def fmt_date(iso, lang):
     if lang == "it":
         months = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"]
         return f"{d.day} {months[d.month - 1]} {d.year}"
+    if lang == "fr":
+        months = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+        return f"{'1er' if d.day == 1 else d.day} {months[d.month - 1]} {d.year}"
+    if lang == "pt":
+        months = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+        return f"{d.day} de {months[d.month - 1]} de {d.year}"
     return d.strftime("%B %-d, %Y")
 
 
@@ -623,6 +633,20 @@ def imprint(ctx):
 <p>Telefono: <a href="tel:{co['phone'].replace(' ', '')}">{e(co['phone_display'])}</a><br>E-mail: <a href="mailto:{co['email']}">{e(co['email'])}</a></p>
 <h2>Amministratori</h2><p>{md}</p>
 <h2>Partita IVA</h2><p>Numero di identificazione IVA ai sensi del § 27a UStG: {e(co['vat_id'])}</p>"""
+    elif lang == "fr":
+        body = f"""<h1>Mentions légales</h1>
+<p>Informations conformément au § 5 DDG (loi allemande sur les services numériques)</p>
+<p><strong>{e(co['name'])}</strong><br>{e(co['street'])}<br>54536 Kröv/Mosel<br>Allemagne</p>
+<p>Téléphone : <a href="tel:{co['phone'].replace(' ', '')}">{e(co['phone_display'])}</a><br>E-mail : <a href="mailto:{co['email']}">{e(co['email'])}</a></p>
+<h2>Gérants</h2><p>{md}</p>
+<h2>Numéro de TVA</h2><p>Numéro d'identification TVA conformément au § 27a UStG : {e(co['vat_id'])}</p>"""
+    elif lang == "pt":
+        body = f"""<h1>Aviso legal</h1>
+<p>Informações nos termos do § 5 DDG (lei alemã dos serviços digitais)</p>
+<p><strong>{e(co['name'])}</strong><br>{e(co['street'])}<br>54536 Kröv/Mosel<br>Alemanha</p>
+<p>Telefone: <a href="tel:{co['phone'].replace(' ', '')}">{e(co['phone_display'])}</a><br>E-mail: <a href="mailto:{co['email']}">{e(co['email'])}</a></p>
+<h2>Gerentes</h2><p>{md}</p>
+<h2>Número de IVA</h2><p>Número de identificação para efeitos de IVA nos termos do § 27a UStG: {e(co['vat_id'])}</p>"""
     else:
         body = f"""<h1>Imprint</h1>
 <p>Information pursuant to § 5 DDG (German Digital Services Act)</p>
