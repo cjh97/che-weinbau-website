@@ -305,6 +305,17 @@ var BG = "#17191b", WH = "#ffffff", R = 25, H = 150, D = 2200;
     });
   }
 
+  // Language dropdown: close on outside click or Escape (opening works without script)
+  var langMenu = document.querySelector("[data-lang]");
+  if (langMenu) {
+    document.addEventListener("click", function (ev) {
+      if (!langMenu.contains(ev.target)) langMenu.open = false;
+    });
+    langMenu.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && langMenu.open) { langMenu.open = false; langMenu.querySelector("summary").focus(); }
+    });
+  }
+
   // Analytics events (Plausible, cookieless): count phone / email clicks as enquiries
   document.addEventListener("click", function (ev) {
     var a = ev.target.closest && ev.target.closest("a[href^='tel:'], a[href^='mailto:']");

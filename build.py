@@ -99,14 +99,22 @@ def analytics():
 
 
 # ------------------------------------------------------------------ layout
+def lang_menu(ctx):
+    """Language dropdown: links to the same page in every language. <details> works without JavaScript."""
+    items = "".join(
+        f'<li><a href="{ctx.page(ctx.key, l)}" hreflang="{l}" lang="{l}"{" aria-current=true" if l == ctx.lang else ""}>{e(d["name"])}</a></li>'
+        for l, d in C.LANGS.items())
+    return (f'<details class="lang" data-lang><summary>{ctx.lang.upper()}<span class="sr"> – {e(t(C.UI["lang_switch"], ctx.lang))}</span></summary>'
+            f'<ul>{items}</ul></details>')
+
+
 def layout(ctx, title, description, body, hero_img=None):
     body_class = "" if 'class="hero' in body else "solid-header"
     lang = ctx.lang
-    other = "en" if lang == "de" else "de"
     canonical = f"{C.SITE_URL}/{ctx.path}"
     alt_links = "".join(
-        f'<link rel="alternate" hreflang="{l}" href="{C.SITE_URL}/{C.PAGES[ctx.key][l]}">' for l in ("de", "en")
-    ) + f'<link rel="alternate" hreflang="x-default" href="{C.SITE_URL}/{C.PAGES[ctx.key]["de"]}">'
+        f'<link rel="alternate" hreflang="{l}" href="{C.SITE_URL}/{C.PAGES[ctx.key][l]}">' for l in C.LANGS
+    ) + f'<link rel="alternate" hreflang="x-default" href="{C.SITE_URL}/{C.PAGES[ctx.key][next(iter(C.LANGS))]}">'
     nav = "".join(
         f'<li><a href="{ctx.page(k)}"{" aria-current=page" if k == ctx.key else ""}>{e(t(C.NAV_LABELS[k], lang))}</a></li>'
         for k in C.NAV
@@ -135,7 +143,7 @@ def layout(ctx, title, description, body, hero_img=None):
 <meta property="og:description" content="{e(description)}">
 <meta property="og:image" content="{og_img}">
 <meta property="og:url" content="{canonical}">
-<meta property="og:locale" content="{'de_DE' if lang == 'de' else 'en_US'}">
+<meta property="og:locale" content="{C.LANGS[lang]['locale']}">
 <meta name="theme-color" content="#16181a">
 <link rel="icon" href="{ctx.asset('assets/favicon.svg')}" type="image/svg+xml">
 <link rel="stylesheet" href="{ctx.asset('static/css/site.css')}">
@@ -149,9 +157,9 @@ def layout(ctx, title, description, body, hero_img=None):
     <a class="brand" href="{ctx.page('home')}" aria-label="CH engineering – {e(t(C.NAV_LABELS['home'], lang))}">
       <img src="{ctx.asset('assets/img/logo-white.png')}" alt="CH engineering" width="180" height="46">
     </a>
-    <nav class="main-nav" id="main-nav" aria-label="Hauptnavigation">
+    <nav class="main-nav" id="main-nav" aria-label="{e(t(C.UI['main_nav'], lang))}">
       <ul>{nav}</ul>
-      <a class="lang" href="{ctx.page(ctx.key, other)}" hreflang="{other}" lang="{other}">{other.upper()}<span class="sr"> – {e(t(C.UI['lang_switch'], lang))}</span></a>
+      {lang_menu(ctx)}
     </nav>
     <button class="nav-toggle" aria-controls="main-nav" aria-expanded="false" data-nav-toggle>
       <span></span><span></span><span class="sr">{e(t(C.UI['menu'], lang))}</span>
@@ -221,7 +229,7 @@ def hero(ctx, image, title, *, home=False, top="", actions="", sub=None, stats=N
     alt = title
     bar = ""
     if stats:
-        items = "".join(f'<div class="figure"><strong>{e(s["value"])}</strong><span>{e(t(s["label"], ctx.lang))}</span></div>' for s in stats)
+        items = "".join(f'<div class="figure"><strong>{e(t(s["value"], ctx.lang))}</strong><span>{e(t(s["label"], ctx.lang))}</span></div>' for s in stats)
         bar = f'<div class="figures-bar"><div class="wrap figures-grid">{items}</div></div>'
     return f"""<section class="hero{' hero-home' if home else ''}{' hero-figures' if stats else ''}">
   {img(ctx, image, alt, 'hero-img', eager=True)}
@@ -242,7 +250,7 @@ def page_hero(ctx, d, title=None):
 
 def figures(ctx, image, stats):
     """Full-width photo with the key figures across the bottom (spec-sheet style)."""
-    items = "".join(f'<div class="figure"><strong>{e(s["value"])}</strong><span>{e(t(s["label"], ctx.lang))}</span></div>' for s in stats)
+    items = "".join(f'<div class="figure"><strong>{e(t(s["value"], ctx.lang))}</strong><span>{e(t(s["label"], ctx.lang))}</span></div>' for s in stats)
     return f"""<section class="figures">
   {img(ctx, image, '', 'figures-img')}
   <div class="figures-bar"><div class="wrap figures-grid">{items}</div></div>
@@ -396,8 +404,8 @@ def world_map(ctx):
         items = "".join(f'<li><button class="rg{" has-story" if l.get("story") else ""}" type="button" data-loc="{i}">{e(t(l["label"], lang))}</button></li>' for i, l in locs)
         countries += (f'<li class="cg" data-c="{code}"><button class="cg-name" type="button" data-c="{code}" aria-expanded="false">'
                       f'{e(t(cname, lang))}<span class="cg-n">{len(locs)}</span></button><ul class="cg-regions">{items}</ul></li>')
-    all_label = "Alle Länder" if lang == "de" else "All countries"
-    ca = "Kalifornien, USA" if lang == "de" else "California, USA"
+    all_label = e(t(C.UI["all_countries"], lang))
+    ca = e(t(C.UI["california"], lang))
     return f"""<section class="section worldmap" data-worldmap>
   <div class="wrap">
     <div class="worldmap-head"><h2>{e(t(C.HOME['map_title'], lang))}</h2><p>{e(t(C.HOME['map_text'], lang))}</p></div>
@@ -406,7 +414,7 @@ def world_map(ctx):
         <ul class="countries">{countries}</ul>
         <div class="wm-thumbs">
           <button class="wm-thumb" type="button" data-c="US">{_map_svg(ctx, 'ca', labels=False)}<span>{ca}</span></button>
-          <button class="wm-thumb" type="button" data-c="IL">{_map_svg(ctx, 'il', labels=False)}<span>Israel</span></button>
+          <button class="wm-thumb" type="button" data-c="IL">{_map_svg(ctx, 'il', labels=False)}<span>{e(t(C.COUNTRIES["IL"], lang))}</span></button>
         </div>
       </div>
       <div class="wm-stage" data-stage>
@@ -464,6 +472,9 @@ def fmt_date(iso, lang):
     if lang == "de":
         months = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
         return f"{d.day}. {months[d.month - 1]} {d.year}"
+    if lang == "it":
+        months = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"]
+        return f"{d.day} {months[d.month - 1]} {d.year}"
     return d.strftime("%B %-d, %Y")
 
 
@@ -511,8 +522,6 @@ def home(ctx):
     more = f'<a class="text-link" href="{ctx.page("msh")}">{e(t(C.UI["learn_more"], lang))}</a>'
     actions = (f'<a class="btn btn-light" href="{ctx.page("msh")}">{e(t(C.UI["learn_more"], lang))}</a>'
                f'<a class="btn btn-outline-light" href="{ctx.page("contact")}">{e(t(C.UI["contact_cta"], lang))}</a>')
-    caption = ("Leseergebnis des Steillagen-Vollernters, direkt aus dem Sammelbehälter." if lang == "de"
-               else "Harvest result of the Steep Slope Harvester, straight from the collecting bin.")
     body = f"""{hero(ctx, 'hero-mosel.jpg', t(h['hero_title'], lang), home=True, top=events, actions=actions, stats=h['stats'])}
 {slope_story(ctx)}
 {quality(ctx)}
@@ -527,7 +536,7 @@ def msh(ctx):
     m, lang = C.MSH, ctx.lang
     secs = "".join(split(ctx, s['img'], t(s['title'], lang), paras(t(s['text'], lang)), rev=bool(i % 2), studio=True)
                    for i, s in enumerate(m["sections"]))
-    alt = "Leseergebnis" if lang == "de" else "Harvest result"
+    alt = t(C.UI["harvest_result"], lang)
     grid = "".join(f'<a href="{ctx.asset("assets/img/" + n)}" class="q-item" data-lb>{img(ctx, n, alt, sizes="(min-width: 900px) 16vw, 33vw")}</a>' for n in m["quality_imgs"])
     specs = f"""<div class="specs-wrap"><table class="specs"><tbody>{spec_rows(ctx, m['specs'])}</tbody></table>
 <p class="fine">{e(t(m['specs_foot'], lang))}<br>{e(t(C.UI['specs_note'], lang))}</p></div>"""
@@ -607,6 +616,13 @@ def imprint(ctx):
 <p>Telefon: <a href="tel:{co['phone'].replace(' ', '')}">{e(co['phone_display'])}</a><br>E-Mail: <a href="mailto:{co['email']}">{e(co['email'])}</a></p>
 <h2>Geschäftsführung</h2><p>{md}</p>
 <h2>Umsatzsteuer-ID</h2><p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: {e(co['vat_id'])}</p>"""
+    elif lang == "it":
+        body = f"""<h1>Note legali</h1>
+<p>Informazioni ai sensi del § 5 DDG (legge tedesca sui servizi digitali)</p>
+<p><strong>{e(co['name'])}</strong><br>{e(co['street'])}<br>54536 Kröv/Mosel<br>Germania</p>
+<p>Telefono: <a href="tel:{co['phone'].replace(' ', '')}">{e(co['phone_display'])}</a><br>E-mail: <a href="mailto:{co['email']}">{e(co['email'])}</a></p>
+<h2>Amministratori</h2><p>{md}</p>
+<h2>Partita IVA</h2><p>Numero di identificazione IVA ai sensi del § 27a UStG: {e(co['vat_id'])}</p>"""
     else:
         body = f"""<h1>Imprint</h1>
 <p>Information pursuant to § 5 DDG (German Digital Services Act)</p>
@@ -682,10 +698,10 @@ PRIVACY_ADDENDUM = """
 def privacy(ctx):
     lang = ctx.lang
     note = ""
-    if lang == "en":
-        note = '<p class="note">This privacy policy is provided in German. The German version is legally binding.</p>'
+    if lang != "de":
+        note = f'<p class="note" lang="{lang}">{e(t(C.UI["privacy_note"], lang))}</p>'
     body = f"""<section class="section legal"><div class="wrap narrow prose" lang="de">
-<h1>{'Datenschutzerklärung' if lang == 'de' else 'Privacy policy'}</h1>{note}
+<h1 lang="{lang}">{e(t(C.UI['privacy_title'], lang))}</h1>{note}
 {privacy_html()}
 {PRIVACY_ADDENDUM}
 </div></section>"""
